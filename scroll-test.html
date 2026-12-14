@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Тест прокрутки віджета</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, Roboto, sans-serif; background: #f4f4f4; color: #222; }
+  header { position: sticky; top: 0; z-index: 10; background: #111; color: #fff; padding: 14px 16px; font-weight: 700; }
+  header a { color: #8ab4ff; margin-left: 12px; font-weight: 400; }
+  .hero { height: 260px; background: linear-gradient(135deg, #3b82f6, #9333ea); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  .card { background: #fff; border-radius: 10px; padding: 10px; height: 220px; }
+  .img { height: 140px; border-radius: 8px; }
+  footer { background: #222; color: #aaa; padding: 40px 16px; height: 400px; }
+</style>
+</head>
+<body>
+<header><span id="ver"></span><a href="?w=new">нова</a><a href="?w=old">стара</a></header>
+<div class="hero">Розпродаж −30%</div>
+<div class="grid" id="grid"></div>
+<footer>Футер сайту</footer>
+<div id="kwizbot_widget"></div>
+<script>
+  // ?w=new (default): build of branch KBOT-5172 stored next to this page; ?w=old: widget deployed on sv
+  var old = new URLSearchParams(location.search).get('w') === 'old';
+  document.getElementById('ver').textContent = old ? 'СТАРА збірка' : 'НОВА збірка';
+  for (var i = 1, html = ''; i <= 40; i++) {
+    html += '<div class="card"><div class="img" style="background:hsl(' + (i * 37 % 360) + ',60%,70%)"></div><div>Товар ' + i + '</div><b>' + (i * 99) + ' ₴</b></div>';
+  }
+  document.getElementById('grid').innerHTML = html;
+
+  (function (k, w, i, z, b, o, t) {
+    k['KwizbotWidget'] = b;
+    k[b] = k[b] || function () {
+      w.head.insertAdjacentHTML('beforeend', '<style type="text/css">.showAfterCssLoaded{display: none}</style>');
+      (k[b].q = k[b].q || []).push(arguments);
+    }, k[b].l = 1 * new Date();
+    o = w.createElement(i), t = w.getElementsByTagName(i)[0];
+    o.async = 1; o.src = z; t.parentNode.insertBefore(o, t);
+  })(window, document, 'script', old ? 'https://widget-sv.kwizbot.io/kwjs_v2.js' : 'kwjs_v2_new.js', 'kw');
+
+  kw('init', {
+    bot_id: '1',
+    v2_value: 'sv',
+    language_code: 'uk',
+    engine_url: 'https://engine-sv.kwizbot.io',
+    widget_custom_code: true
+  });
+</script>
+</body>
+</html>
