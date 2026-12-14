@@ -25,7 +25,7 @@
 <div id="kwizbot_widget"></div>
 <script>
   // ?w=new (default): build of branch KBOT-5172; ?w=old: build of release_6.9.3 without the fix.
-  // ?w=live: widget-dev bundle talking to bot 3 on testtesttest (needs this origin in its allowed domains).
+  // ?w=live: the new build talking to bot 3 on testtesttest (this origin is in its allowed domains).
   // In new/old the chat is the widget's demo scene: no server, so messages are not answered.
   var w = new URLSearchParams(location.search).get('w'), old = w === 'old', live = w === 'live';
   document.getElementById('ver').textContent = live ? 'ЖИВИЙ бот 3' : old ? 'СТАРА збірка' : 'НОВА збірка';
@@ -42,9 +42,8 @@
     }, k[b].l = 1 * new Date();
     o = w.createElement(i), t = w.getElementsByTagName(i)[0];
     o.async = 1; o.src = z; t.parentNode.insertBefore(o, t);
-  })(window, document, 'script', live ? 'https://widget-dev.kwizbot.io/kwjs_v2.js' : old ? 'kwjs_v2_old.js' : 'kwjs_v2_new.js', 'kw');
+  })(window, document, 'script', old ? 'kwjs_v2_old.js' : 'kwjs_v2_new.js?b=2', 'kw');
 
-  // widget-dev is taken from kwizbot.io because the bundle derives the socket domain from its host
   kw('init', live ? {
     bot_id: '3',
     v2_value: 'testtesttest',
@@ -68,6 +67,8 @@
     if (applied || ++tries > 60) return clearInterval(timer);
     var root = document.getElementById('kwizbot_widget');
     if (root && root.__vue__) root.dispatchEvent(new CustomEvent('kw_demo_scene', { detail: { messages: messages } }));
+    // ?op=1: as if an operator had joined, so the header button opens the "close the chat?" panel
+    if (root && root.__vue__ && new URLSearchParams(location.search).get('op')) kw_event('command', { connectState: true });
   }, 250);
 </script>
 </body>
