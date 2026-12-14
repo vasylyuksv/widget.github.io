@@ -18,16 +18,17 @@
 </style>
 </head>
 <body>
-<header><span id="ver"></span><a href="?w=new">нова</a><a href="?w=old">стара</a></header>
+<header><span id="ver"></span><a href="?w=new">нова</a><a href="?w=old">стара</a><a href="?w=live">живий бот</a></header>
 <div class="hero">Розпродаж −30%</div>
 <div class="grid" id="grid"></div>
 <footer>Футер сайту</footer>
 <div id="kwizbot_widget"></div>
 <script>
   // ?w=new (default): build of branch KBOT-5172; ?w=old: build of release_6.9.3 without the fix.
-  // The chat is the widget's demo scene: no server, so messages are not answered.
-  var old = new URLSearchParams(location.search).get('w') === 'old';
-  document.getElementById('ver').textContent = old ? 'СТАРА збірка' : 'НОВА збірка';
+  // ?w=live: widget-dev bundle talking to bot 3 on testtesttest (needs this origin in its allowed domains).
+  // In new/old the chat is the widget's demo scene: no server, so messages are not answered.
+  var w = new URLSearchParams(location.search).get('w'), old = w === 'old', live = w === 'live';
+  document.getElementById('ver').textContent = live ? 'ЖИВИЙ бот 3' : old ? 'СТАРА збірка' : 'НОВА збірка';
   for (var i = 1, html = ''; i <= 40; i++) {
     html += '<div class="card"><div class="img" style="background:hsl(' + (i * 37 % 360) + ',60%,70%)"></div><div>Товар ' + i + '</div><b>' + (i * 99) + ' ₴</b></div>';
   }
@@ -41,9 +42,15 @@
     }, k[b].l = 1 * new Date();
     o = w.createElement(i), t = w.getElementsByTagName(i)[0];
     o.async = 1; o.src = z; t.parentNode.insertBefore(o, t);
-  })(window, document, 'script', old ? 'kwjs_v2_old.js' : 'kwjs_v2_new.js', 'kw');
+  })(window, document, 'script', live ? 'https://widget-dev.kwizbot.io/kwjs_v2.js' : old ? 'kwjs_v2_old.js' : 'kwjs_v2_new.js', 'kw');
 
-  kw('init', {
+  // widget-dev is taken from kwizbot.io because the bundle derives the socket domain from its host
+  kw('init', live ? {
+    bot_id: '3',
+    v2_value: 'testtesttest',
+    language_code: 'uk',
+    engine_url: 'https://engine-testtesttest.kwizbot.io'
+  } : {
     bot_id: '1',
     language_code: 'uk'
   });
@@ -57,7 +64,7 @@
   }
   var applied = false, tries = 0;
   document.addEventListener('kw_demo_scene_applied', function () { applied = true; });
-  var timer = setInterval(function () {
+  var timer = !live && setInterval(function () {
     if (applied || ++tries > 60) return clearInterval(timer);
     var root = document.getElementById('kwizbot_widget');
     if (root && root.__vue__) root.dispatchEvent(new CustomEvent('kw_demo_scene', { detail: { messages: messages } }));
